@@ -2823,10 +2823,14 @@ void TextEditor::Cursors::update() {
 		});
 
 		// merge cursors
+		// Starting from the back and iterating towards the front since
+		// we're removing elements...
 		for (auto cursor = rbegin(); cursor < rend() - 1;) {
+			// The cursor closer to the front
 			auto previous = cursor + 1;
 
 			if (previous->getSelectionEnd() >= cursor->getSelectionEnd()) {
+				// `previous`' selection encompasses `cursor`'s:
 				if (cursor->isMain()) {
 					previous->setMain(true);
 				}
@@ -2835,9 +2839,10 @@ void TextEditor::Cursors::update() {
 					previous->setCurrent(true);
 				}
 
-				erase((++cursor).base());
+				cursor = reverse_iterator(erase((++cursor).base()));
 
 			} else if (previous->getSelectionEnd() > cursor->getSelectionStart()) {
+				// `previous`' selection overlaps with `cursor`'s:
 				if (cursor->getInteractiveEnd() < cursor->getInteractiveStart()) {
 					previous->update(cursor->getSelectionEnd(), previous->getSelectionStart());
 
@@ -2853,7 +2858,7 @@ void TextEditor::Cursors::update() {
 					previous->setCurrent(true);
 				}
 
-				erase((++cursor).base());
+				cursor = reverse_iterator(erase((++cursor).base()));
 
 			} else {
 				cursor++;
@@ -3139,6 +3144,12 @@ ImWchar TextEditor::Document::getCodePoint(Coordinate location) {
 //
 
 void TextEditor::Document::updateMaximumColumn(int first, int last) {
+	if (first >= static_cast<int>(size())) {
+		first = static_cast<int>(size() == 0 ? 0 : size() - 1);
+	}
+	if (last >= static_cast<int>(size())) {
+		last = static_cast<int>(size() == 0 ? 0 : size() - 1);
+	}
 	// process specified lines
 	for (auto line = begin() + first; line <= begin() + last; line++) {
 		// determine the maximum column number for this line
@@ -3336,6 +3347,11 @@ TextEditor::Coordinate TextEditor::Document::findWordStart(Coordinate from) cons
 	} else {
 		auto& line = at(from.line);
 		auto index = getIndex(from);
+		// `index` can point to the end of the line; if this is the case, go back 1.
+		if(index >= line.size() && line.size() > 0)
+		{
+			index = line.size() - 1;
+		}
 		auto firstCharacter = line[index].codepoint;
 
 		if (CodePoint::isWhiteSpace(firstCharacter)) {
