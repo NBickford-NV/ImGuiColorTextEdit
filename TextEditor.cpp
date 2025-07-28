@@ -3242,6 +3242,11 @@ TextEditor::Coordinate TextEditor::Document::getLeft(Coordinate from, bool wordM
 		from = getLeft(from);
 		auto& line = at(from.line);
 		auto index = getIndex(from);
+		// `index` can point to the end of the line; if this is the case, go back 1.
+		if(index >= line.size() && line.size() > 0)
+		{
+			index = line.size() - 1;
+		}
 
 		// now skip all whitespaces
 		while (index > 0 && CodePoint::isWhiteSpace(line[index].codepoint)) {
