@@ -913,16 +913,14 @@ void TextEditor::handleKeyboardInputs() {
 
 		// handle tabs
 		else if (!readOnly && isOptionalShift && ImGui::IsKeyPressed(ImGuiKey_Tab)) {
-			if (cursors.anyHasSelection()) {
-				if (shift) {
-					deindentLines();
-
-				} else {
-					indentLines();
-				}
-
+			if (shift) {
+				deindentLines();
 			} else {
-				handleCharacter('\t');
+				if (cursors.anyHasSelection()) {
+					indentLines();
+				} else {
+					handleCharacter('\t');
+				}
 			}
 		}
 
